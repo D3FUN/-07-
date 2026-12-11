@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заявка № 24 · Командировки · Рубеж</title>
+  <style>
+    :root {
+      --ink: #102945;
+      --muted: #51667d;
+      --blue: #2058cc;
+      --green: #086c56;
+      --rule: #dce4ef;
+      --field: #b6c4d6;
+      --error: #b02237;
+      font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: #f2f5fa;
+      font-variant-numeric: tabular-nums;
+    }
+
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+    body, h1, h2, p { margin: 0 }
+    button, input, select { font: inherit; color: inherit; min-width: 0 }
+    button, select { cursor: pointer }
+    button { border: 0; background: none; padding: 0 }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px }
+    ::selection { background: #d0e0ff; color: var(--ink) }
+    svg { display: block; flex: none; width: 21px; height: 21px; fill: none; stroke: currentColor;
+          stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+
+    .wrap { width: min(1056px, 100% - 80px); margin-inline: auto }
+    .row { display: flex; align-items: center; gap: 10px }
+    .between { justify-content: space-between }
+    header { background: white; border-bottom: 1px solid var(--rule) }
+    .bar { min-height: 76px }
+    .brand { font-size: 23px; font-weight: 750; letter-spacing: -.03em }
+    .brand svg { width: 34px; height: 33px; fill: var(--blue); stroke: none }
+    .section-name { margin-left: 11px; padding-left: 21px; border-left: 1px solid var(--rule);
+                    font-size: 15px; color: var(--muted); letter-spacing: normal; font-weight: 500 }
+    .identity { position: relative; min-height: 44px; padding: 6px 9px; border-radius: 8px; font-size: 15px }
+    .identity svg { color: var(--muted) }
+    .identity select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0 }
+    .identity:has(select:enabled) { background: #f1f5fc; color: #1a4ba6 }
+    .identity:has(select:enabled:hover) { background: #e4edfc }
+    .identity:has(select:focus-visible) { outline: 3px solid var(--blue) }
+    #roleName { font-weight: 600 }
+    #chevron { width: 16px; height: 16px }
+    .identity:has(select:disabled) #chevron { display: none }
+
+    main { padding: clamp(32px, 7vh, 86px) 0 32px }
+    .heading { flex-wrap: wrap; gap: 16px; margin-bottom: 30px }
+    h1 { font-size: clamp(28px, 3.2vw, 36px); letter-spacing: -.032em; line-height: 1.2 }
+    h1 span { color: var(--muted); font-weight: 500; white-space: nowrap; margin-left: .1em }
+    .status { padding: 8px 15px; font-size: 15px; font-weight: 600; border-radius: 24px;
+              color: #435976; background: #e2e9f2; gap: 8px }
+    .status svg { width: 18px; height: 18px; stroke-width: 2 }
+    [data-state="pending"] .status { color: #164dbd; background: #dfeaff }
+    [data-state="approved"] .status { color: var(--green); background: #d7f3e8 }
+    form { background: white; border-radius: 16px; border: 1px solid var(--rule) }
+    .content { padding: 40px; display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 0 }
+    .trip { padding-right: 40px }
+    .budget { padding-left: 40px; border-left: 1px solid var(--rule); min-width: 0 }
+    h2 { font-size: 20px; letter-spacing: -.015em; margin-bottom: 24px }
+    h2 svg { color: var(--blue); width: 23px; height: 23px }
+    .field { display: block; min-width: 0 }
+    .caption { display: block; color: var(--muted); font-size: 14px; font-weight: 500; margin-bottom: 7px }
+    .control { border: 1px solid var(--field); border-radius: 9px; background: white;
+               padding: 0 14px; min-height: 50px; color: var(--muted); transition: border-color .15s }
+    .control:hover { border-color: #768ca9 }
+    .control:focus-within { outline: 2px solid var(--blue); outline-offset: 1px; border-color: transparent }
+    .control input { width: 100%; padding: 11px 0; background: transparent; border: 0; outline: none;
+            border-radius: 0; color: var(--ink); caret-color: var(--blue); font-size: 17px }
+    input::placeholder { color: #63778f }
+    .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 21px }
+    input[type=date] { cursor: pointer; min-height: 46px; appearance: none }
+    input::-webkit-date-and-time-value { text-align: left }
+    input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .7; margin: 0; padding: 4px }
+    .money { gap: 8px; color: var(--ink) }
+    .money input, .amount { font-size: 32px; font-weight: 650; letter-spacing: -.025em }
+    .control.money input { padding: 6px 0 }
+    .currency { font-size: 24px; color: var(--muted) }
+    .version { color: var(--muted); font-size: 15px; gap: 8px; margin-top: 16px }
+    .version svg { width: 18px; height: 18px }
+    .version b { color: var(--ink); font-weight: 600 }
+    .error { display: block; margin-top: 6px; color: var(--error); font-size: 14px }
+    .error:empty { display: none }
+    .control:has([aria-invalid=true]) { border-color: var(--error) }
+    .summary { font-size: 19px; font-weight: 600; overflow-wrap: anywhere }
+    .summary + .caption { margin-top: 22px }
+    .amount { overflow-wrap: anywhere; color: var(--blue); font-size: 36px; line-height: 1.2 }
+    [data-state="approved"] .amount, [data-state="approved"] .budget h2 svg { color: var(--green) }
+    .actions { border-top: 1px solid var(--rule); padding: 24px 40px; gap: 22px; min-height: 100px }
+    #message { color: var(--muted); font-size: 15px }
+    [data-state="approved"] #message { color: var(--green); font-weight: 600 }
+    .primary { flex: none; border-radius: 9px; background: var(--blue); color: white; min-height: 50px;
+               padding: 12px 24px; font-weight: 600; justify-content: center; transition: background .15s }
+    .primary:hover { background: #1547b4 }
+    .primary:active { background: #10398d }
+    .primary:disabled { opacity: .6; cursor: default }
+    .demo { color: var(--muted); margin-top: 14px; font-size: 14px; min-height: 44px }
+    #restart { color: var(--blue); white-space: nowrap; padding-block: 10px; font-weight: 500 }
+    #restart svg { width: 17px; height: 17px }
+    #restart:hover { text-decoration: underline; text-underline-offset: 4px }
+    @media (prefers-reduced-motion: no-preference) {
+      .status { animation: settle .22s ease-out }
+      @keyframes settle { from { transform: translateY(-4px); opacity: .6 } }
+    }
+    @media (max-width: 960px) {
+      .wrap { width: calc(100% - 48px) }
+      .content { padding: 28px; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) }
+      .trip { padding-right: 24px }
+      .budget { padding-left: 24px }
+      .actions { padding: 22px 28px }
+      .dates { gap: 10px }
+      .control { padding-inline: 10px }
+      .control input { font-size: 16px }
+      .money input, .amount { font-size: 28px }
+    }
+    @media (max-width: 800px) {
+      .wrap { max-width: 620px; width: calc(100% - 32px) }
+      .section-name { display: none }
+      .bar { min-height: 60px }
+      .brand { font-size: 20px; gap: 7px }
+      .brand svg { width: 27px }
+      .identity { gap: 5px; font-size: 14px; padding-inline: 6px }
+      .identity svg:first-child { width: 17px }
+      main { padding-top: 22px }
+      .heading { margin-bottom: 16px; gap: 10px }
+      h1 { font-size: 25px }
+      .status { font-size: 14px; padding: 6px 12px }
+      .content { grid-template-columns: 100%; padding: 20px }
+      .trip { padding-right: 0 }
+      h2 { font-size: 18px; margin-bottom: 14px }
+      .dates { margin-top: 14px }
+      .budget { border-left: 0; padding-left: 0; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--rule) }
+      .version { margin-top: 12px; font-size: 14px }
+      .actions { flex-direction: column; align-items: stretch; padding: 18px 20px; gap: 14px; min-height: 0 }
+      #message { font-size: 14px }
+      .primary { padding-inline: 10px }
+      .demo { flex-wrap: wrap; gap: 0 12px; font-size: 13px }
+      .control { padding-inline: 9px; min-height: 46px }
+      input[type=date] { font-size: 16px; padding: 8px 0; min-height: 44px }
+    }
+    @media (max-width: 430px) {
+      .identity svg:first-child { display: none }
+      .dates { gap: 8px }
+      .dates .control { padding-inline: 6px }
+      input::-webkit-calendar-picker-indicator { width: 15px; padding: 1px }
+    }
+    @media (max-width: 380px) {
+      .dates { grid-template-columns: 100% }
+      .identity { font-size: 13px }
+      .brand svg { display: none }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+    <symbol id="edit" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15Z"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar row between">
+      <div class="brand row">
+        <svg viewBox="0 0 36 34" aria-hidden="true"><path d="M1 31V11L18 2l16 8-7 4-9-5-10 5v13zM12 33V17l7-4v8l15-8v8z"/></svg>
+        Рубеж<span class="section-name">Командировки</span>
+      </div>
+      <label class="identity row">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>
+        <span id="roleName">Сотрудник</span>
+        <svg id="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        <select id="role" aria-label="Смотреть заявку от лица" disabled>
+          <option value="employee">Сотрудник</option>
+          <option value="approver">Согласующие лица</option>
+          <option value="finance">Финансовая служба</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main class="wrap" data-state="draft">
+    <div class="heading row between">
+      <h1 tabindex="-1">Заявка на командировку <span>№ 24</span></h1>
+      <p class="status row" role="status">
+        <svg aria-hidden="true"><use id="statusIcon" href="#edit"/></svg>
+        <span id="statusText">Черновик</span>
+      </p>
+    </div>
+    <form novalidate autocomplete="off">
+      <div class="content">
+        <section class="trip">
+          <h2 class="row">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M8 7v14M16 7v14"/></svg>
+            Сведения о поездке
+          </h2>
+          <div id="tripFields">
+            <label class="field">
+              <span class="caption">Место командировки</span>
+              <span class="control row">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <input id="city" value="Казань" required aria-describedby="cityError" placeholder="Город">
+              </span>
+              <span class="error" id="cityError"></span>
+            </label>
+            <div class="dates">
+              <label class="field">
+                <span class="caption">Дата начала</span>
+                <span class="control row"><input id="start" type="date" value="2027-04-15" required aria-describedby="startError"></span>
+                <span class="error" id="startError"></span>
+              </label>
+              <label class="field">
+                <span class="caption">Дата окончания</span>
+                <span class="control row"><input id="end" type="date" value="2027-04-17" required aria-describedby="endError"></span>
+                <span class="error" id="endError"></span>
+              </label>
+            </div>
+          </div>
+          <div id="tripSummary" hidden>
+            <p class="caption">Место командировки</p>
+            <p class="summary" id="destination"></p>
+            <p class="caption">Даты поездки</p>
+            <p class="summary" id="period"></p>
+          </div>
+        </section>
+        <section class="budget">
+          <h2 class="row">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8V7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15v-4"/><path d="M21 11h-5a3 3 0 0 0 0 6h5zM16 14h.1"/></svg>
+            <span id="budgetTitle">Бюджет командировки</span>
+          </h2>
+          <label class="field" id="budgetField">
+            <span class="caption">Сумма бюджета</span>
+            <span class="control money row">
+              <input id="sum" inputmode="decimal" value="50 000" required aria-label="Сумма бюджета в рублях" aria-describedby="sumError">
+              <span class="currency">₽</span>
+            </span>
+            <span class="error" id="sumError"></span>
+          </label>
+          <p class="amount" id="amount" hidden></p>
+          <p class="version row">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+            Заявка № 24 · <b>Версия 1</b>
+          </p>
+        </section>
+      </div>
+      <div class="actions row between">
+        <p id="message" aria-live="polite">Проверьте даты и сумму перед отправкой.</p>
+        <button class="primary row" id="send" type="submit">
+          Отправить на согласование <svg aria-hidden="true"><use href="#arrow"/></svg>
+        </button>
+        <button class="primary row" id="approve" type="button" hidden>
+          <svg aria-hidden="true"><use href="#done"/></svg> Одобрить поездку и бюджет
+        </button>
+      </div>
+    </form>
+    <div class="demo row between">
+      <p>Прототип V1 · Данные для примера</p>
+      <button id="restart" class="row" type="button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
+        Начать заново
+      </button>
+    </div>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const form = document.querySelector('form');
+    const main = document.querySelector('main');
+    const role = byId('role');
+    const city = byId('city');
+    const start = byId('start');
+    const end = byId('end');
+    const sum = byId('sum');
+    const dates = new Intl.DateTimeFormat('ru-RU', {
+      day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+    });
+    const rubles = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+    const stages = {
+      draft: { title: 'Черновик', icon: 'edit', roles: ['employee'] },
+      pending: { title: 'На согласовании', icon: 'clock', roles: ['approver', 'employee'] },
+      approved: { title: 'Согласовано', icon: 'done', roles: ['finance', 'employee', 'approver'] }
+    };
+
+    function showRole() {
+      const state = main.dataset.state;
+      const canApprove = state === 'pending' && role.value === 'approver';
+      byId('roleName').textContent = role.selectedOptions[0].textContent;
+      byId('approve').hidden = !canApprove;
+      const messages = {
+        draft: 'Проверьте даты и сумму перед отправкой.',
+        pending: canApprove ? 'Проверьте поездку и бюджет по версии 1.' : 'Заявка отправлена. Ожидается решение согласующих лиц.',
+        approved: 'Поездка и бюджет согласованы.'
+      };
+      byId('message').textContent = messages[state];
+    }
+
+    function showStage(state) {
+      const stage = stages[state];
+      const draft = state === 'draft';
+      main.dataset.state = state;
+      byId('statusIcon').setAttribute('href', '#' + stage.icon);
+      byId('statusText').textContent = stage.title;
+      byId('tripFields').hidden = byId('budgetField').hidden = byId('send').hidden = !draft;
+      byId('tripSummary').hidden = byId('amount').hidden = byId('restart').hidden = draft;
+      byId('budgetTitle').textContent = state === 'approved' ? 'Согласованная сумма' : 'Бюджет командировки';
+      for (const option of role.options) {
+        option.disabled = option.hidden = !stage.roles.includes(option.value);
+      }
+      role.value = stage.roles[0];
+      role.disabled = draft;
+      showRole();
+      document.querySelector('h1').focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+
+    function setError(input, message) {
+      input.setAttribute('aria-invalid', String(Boolean(message)));
+      byId(input.id + 'Error').textContent = message;
+    }
+
+    form.addEventListener('input', event => {
+      setError(event.target, '');
+      if (event.target === start) setError(end, '');
+    });
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (main.dataset.state !== 'draft') return;
+      const number = sum.value.trim().replace(/\s/g, '').replace(',', '.');
+      setError(city, city.value.trim() ? '' : 'Укажите место командировки.');
+      setError(start, start.value ? '' : 'Укажите дату начала.');
+      setError(end, end.value ? '' : 'Укажите дату окончания.');
+      if (end.valueAsNumber < start.valueAsNumber) {
+        setError(end, 'Дата окончания раньше начала поездки.');
+      }
+      const validSum = /^\d+(\.\d{1,2})?$/.test(number) && Number.isFinite(Number(number));
+      setError(sum, validSum ? '' : 'Введите сумму в рублях, например 50 000 или 50 000,50.');
+      const invalid = form.querySelector('[aria-invalid="true"]');
+      if (invalid) {
+        invalid.focus();
+        return;
+      }
+
+      // Capture the submitted details once. Switching roles never changes the version.
+      byId('destination').textContent = city.value.trim();
+      byId('period').textContent = dates.formatRange(start.valueAsDate, end.valueAsDate);
+      byId('amount').textContent = rubles.format(number) + ' ₽';
+      showStage('pending');
+    });
+
+    role.addEventListener('change', showRole);
+    byId('approve').addEventListener('click', () => {
+      if (main.dataset.state === 'pending' && role.value === 'approver') showStage('approved');
+    });
+    byId('restart').addEventListener('click', () => {
+      form.reset();
+      showStage('draft');
+    });
+  </script>
+</body>
+</html>
